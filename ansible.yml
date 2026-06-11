@@ -1,0 +1,48 @@
+# playbook.yml
+
+- name: Deploy WordPress stack
+  hosts: webservers
+  become: true
+
+  tasks:
+
+    # --- Install dependencies ---
+
+    - name: Install required packages
+      apt:
+        name:
+          - docker.io
+          - docker-compose
+          - python3-pip
+        state: present
+        update_cache: true   # like apt-get update first
+
+    - name: Start and enable Docker
+      service:
+        name: docker
+        state: started
+        enabled: true        # means: restart on reboot too
+
+    # --- Copy your project files ---
+
+    - name: Create project directory
+      file:
+        path: /home/cloud-1
+        state: directory
+
+    - name: Copy docker-compose.yml to server
+      copy:
+        src: ./docker-compose.yml   # from your laptop
+        dest: /home/cloud-1/docker-compose.yml
+
+    - name: Copy .env file
+      copy:
+        src: ./.env
+        dest: /home/cloud-1/.env
+
+    # --- Launch the stack ---
+
+    - name: Run docker compose
+      community.docker.docker_compose_v2:
+        project_src: /home/cloud-1
+        state: present
