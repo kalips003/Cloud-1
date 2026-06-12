@@ -1,6 +1,6 @@
 NAME = 
 
-all: build
+all:
 
 # ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 # │─██████████████─██████████████─██████████████─██████████████─██████████─██████──────────██████─██████████████─│
@@ -16,6 +16,22 @@ all: build
 # │─────██████─────██████████████─██████████████─────██████─────██████████─██████──────────██████─██████████████─│
 # ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
+a: destroy build run
+	@$(call random_shmol_cat, teshting fake VM.., working? , $(CLS), );
+	ssh-keygen -R "[localhost]:2222" || true
+	ansible-playbook -i inventory.ini site.yml
+
+b:
+#	install locally
+	pip install --user ansible
+#	add to path
+	export PATH="$HOME/.local/bin:$PATH"
+# copy SSH key into the container (enables passwordless login)
+	ssh-copy-id -p 2222 dev@localhost
+# verify SSH access works like a real server
+	ssh dev@localhost -p 2222
+# remove old SSH fingerprint for clean reconnection
+	ssh-keygen -R "[localhost]:2222"
 
 # ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 # │─██████████████─██████████████─██████──██████─████████████████───██████████████─██████████████─██████████████─│
@@ -35,12 +51,21 @@ all: build
 # │                  	 	       PROJECT                   	         │
 # ╰──────────────────────────────────────────────────────────────────────╯
 
-TEX=LaTex/resume.tex
-OUT_DIR=LaTex
+destroy:
+	@$(call random_shmol_cat, destroy fake VM.., いいねえー? , $(CLS), );
+	docker rm -f vm1 || true
 
 build:
-	latexmk -pdf -interaction=nonstopmode -output-directory=$(OUT_DIR) $(TEX)
-	make clean
+	@$(call random_shmol_cat, makeing fake VM.., いいねえー? , $(CLS), );
+	docker build -t ubuntu-ssh -f could1-docker/Dockerfile .
+
+# ssh dev@localhost -p 2222 ### pwd: dev
+run:
+	@$(call random_shmol_cat, ruening fake VM.., いいねえー? , $(CLS), );
+	docker run -d -p 2222:22 --name vm1 ubuntu-ssh
+	@sleep 2
+	@echo ok
+
 
 # ╭────────────────────────────────────────────────────────────────────────────╮
 # │─██████████████─██████████████─██████████████─██████─────────██████████████─│
@@ -69,7 +94,7 @@ fclean:
 
 re: fclean build
 
-.PHONY: all clean fclean re git
+.PHONY: all clean fclean re git build
 
 
 # ╭────────────────────────────────────────────────────────────────────────────────────╮

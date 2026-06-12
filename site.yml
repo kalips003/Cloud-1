@@ -1,0 +1,26 @@
+- name: cloud1 deployment
+  hosts: servers
+  become: yes
+
+  tasks:
+    - name: update apt
+      apt:
+        update_cache: yes
+
+    - name: install docker dependencies
+      apt:
+        name:
+          - docker.io
+          - docker-compose-plugin
+          - curl
+        state: present
+
+    - name: copy cloud1 project
+      copy:
+        src: ./cloud1/
+        dest: /opt/cloud1/
+
+    - name: start services
+      command: docker compose up -d
+      args:
+        chdir: /opt/cloud1
